@@ -1,0 +1,67 @@
+<Window x:Class="CardCollector.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:CardCollector.Infrastructure"
+        Title="Колекціонер карток — вхід"
+        Style="{StaticResource AppWindowStyle}"
+        Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FocusManager.FocusedElement="{Binding ElementName=LoginBox}">
+
+    <!-- DataContext: LoginViewModel (призначається у WindowService) -->
+    <Border Style="{StaticResource PanelStyle}" Margin="16">
+        <StackPanel>
+            <TextBlock Text="Колекціонер карток" Style="{StaticResource MutedText}" FontSize="13"/>
+            <TextBlock Text="{Binding Header}" Style="{StaticResource HeaderText}" FontSize="22" Margin="0,2,0,14"/>
+
+            <TextBlock Text="Логін" Margin="0,0,0,4"/>
+            <TextBox x:Name="LoginBox" MaxLength="20"
+                     Text="{Binding Login, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+
+            <TextBlock Text="Пароль" Margin="0,10,0,4"/>
+            <!-- Пароль: PasswordBox (приховано) або TextBox (видно) + кнопка «показати пароль» -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <PasswordBox infra:PasswordBoxHelper.BoundPassword="{Binding Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}"/>
+                <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                         Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}"/>
+                <ToggleButton Grid.Column="1" Style="{StaticResource EyeToggle}" Margin="6,0,0,0"
+                              IsChecked="{Binding IsPasswordVisible}"
+                              ToolTip="Показати або приховати пароль"/>
+            </Grid>
+
+            <!-- Поле підтвердження видно лише в режимі реєстрації -->
+            <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Повторіть пароль" Margin="0,10,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox infra:PasswordBoxHelper.BoundPassword="{Binding ConfirmPassword, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                 Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}"/>
+                    <TextBox Text="{Binding ConfirmPassword, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}"/>
+                    <!-- Порожнє місце такої ж ширини, як кнопка, щоб поля були вирівняні -->
+                    <Border Grid.Column="1" Width="34" Margin="6,0,0,0"/>
+                </Grid>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Логін: 3–20 літер, цифр або «_». Пароль: від 6 символів, хоча б одна літера і одна цифра."/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}"
+                       TextWrapping="Wrap" Margin="0,10,0,0"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"/>
+
+            <Button Content="{Binding SubmitText}" Command="{Binding SubmitCommand}"
+                    IsDefault="True" Margin="0,16,0,0" HorizontalAlignment="Stretch"/>
+
+            <Button Content="{Binding SwitchText}" Command="{Binding SwitchModeCommand}"
+                    Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+        </StackPanel>
+    </Border>
+</Window>
